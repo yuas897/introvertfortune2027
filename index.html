@@ -3748,10 +3748,12 @@ function compose(sign, star) {
     $("share-x").removeAttribute("href");
     sharePreview.textContent = ""; shareStatus.textContent = ""; shareText.value = ""; shareText.hidden = true;
   }
+  // 公開先を変えても合うように、いま開いているページの場所を使う。?以降と#以降は入れない。ファイルとして開いたときは付けない
+  function pageUrl() { return location.protocol === "https:" ? "\n" + location.origin + location.pathname : ""; }
   function openShare() {
     if (!current) return;
     if (!sharePanel.hidden) { closeShare(); return; }
-    sharePreview.textContent = "内向型のための2027年運勢占い\n「" + current.title + "」\nキーワード：" + current.keywords.join("・") + "\nhttps://yuas897.github.io/introvertfortune2027/"; // 最後の行は公開ページのURL
+    sharePreview.textContent = "内向型のための2027年運勢占い\n「" + current.title + "」\nキーワード：" + current.keywords.join("・") + pageUrl(); // 最後の行は公開ページのURL
     $("share-send").textContent = navigator.share ? "この内容を共有する" : "この内容をコピーする";
     $("share-x").href = "https://x.com/intent/tweet?text=" + encodeURIComponent(sharePreview.textContent); // 押すとXの投稿画面が開く。渡すのは上の文章だけ
     $("share-open").setAttribute("aria-expanded", "true");
