@@ -149,7 +149,7 @@ dt { font-size:1rem; line-height:1.6; color:#2B4B78; }
 #share-panel h2 { font-size:1.375rem; text-align:left; margin-bottom:.5rem; }
 #share-preview { white-space:pre-line; margin-bottom:1rem; }
 #share-panel button { width:100%; }
-#share-x { display:flex; align-items:center; justify-content:center; min-height:56px; margin-bottom:.875rem; padding:.75rem 1.5rem; border-radius:28px; font:700 1.125rem/1.4 var(--midashi); letter-spacing:.06em; text-decoration:none; }
+#share-x { margin-bottom:.875rem; }
 #share-status:not(:empty) { margin-top:.75rem; }
 #share-text { display:block; width:100%; margin-top:.75rem; padding:.75rem; font:1rem/1.7 var(--gothic); color:var(--ink); background:#fff; border:0; border-radius:10px; }
 details { margin-top:1.75rem; font-size:.9375rem; }
@@ -453,7 +453,7 @@ summary { min-height:48px; padding:.6rem 0; cursor:pointer; font-size:1rem; font
 <div id="share-panel" hidden>
 <h2 id="share-heading" tabindex="-1">共有する内容</h2>
 <p id="share-preview"></p>
-<a id="share-x" class="primary" target="_blank" rel="noopener noreferrer">Xに投稿する</a>
+<button id="share-x" class="primary" type="button">Xに投稿する</button>
 <button id="share-send" class="secondary" type="button">この内容を共有する</button>
 <p id="share-status" role="status"></p>
 <textarea id="share-text" rows="5" readonly hidden aria-label="共有用の文章"></textarea>
@@ -3745,7 +3745,6 @@ function compose(sign, star) {
     sharing = false;
     sharePanel.hidden = true;
     $("share-open").setAttribute("aria-expanded", "false");
-    $("share-x").removeAttribute("href");
     sharePreview.textContent = ""; shareStatus.textContent = ""; shareText.value = ""; shareText.hidden = true;
   }
   // 公開先を変えても合うように、いま開いているページの場所を使う。?以降と#以降は入れない。ファイルとして開いたときは付けない
@@ -3755,7 +3754,6 @@ function compose(sign, star) {
     if (!sharePanel.hidden) { closeShare(); return; }
     sharePreview.textContent = "内向型のための2027年運勢占い\n「" + current.title + "」\nキーワード：" + current.keywords.join("・") + pageUrl(); // 最後の行は公開ページのURL
     $("share-send").textContent = navigator.share ? "この内容を共有する" : "この内容をコピーする";
-    $("share-x").href = "https://x.com/intent/tweet?text=" + encodeURIComponent(sharePreview.textContent); // 押すとXの投稿画面が開く。渡すのは上の文章だけ
     $("share-open").setAttribute("aria-expanded", "true");
     sharePanel.hidden = false;
     $("share-heading").focus();
@@ -3792,6 +3790,8 @@ function compose(sign, star) {
   form.addEventListener("submit", submit);
   $("restart").addEventListener("click", restart);
   $("share-open").addEventListener("click", openShare);
+  // リンクにすると広告ブロックに隠されるので、ボタンにしている。押すとXの投稿画面が開く。渡すのは上の文章だけ
+  $("share-x").addEventListener("click", () => { if (current) window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(sharePreview.textContent), "_blank", "noopener,noreferrer"); });
   $("share-send").addEventListener("click", sendShare);
   clearForm();
   setHistory("replaceState", "input");
